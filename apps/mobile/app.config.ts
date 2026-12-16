@@ -56,6 +56,8 @@ export default (): ExpoConfig => ({
   },
   plugins: [
     "expo-router",
+    "expo-sharing",
+    "@react-native-community/datetimepicker",
     [
       "expo-splash-screen",
       {

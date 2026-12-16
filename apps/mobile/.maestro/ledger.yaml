@@ -1,0 +1,52 @@
+appId: host.exp.Exponent
+---
+- runFlow: subflows/start.yaml
+- tapOn: "Daftar"
+- tapOn:
+    id: "name"
+- inputText: "Catat Tester"
+- pressKey: Enter
+- tapOn:
+    id: "email"
+- inputRandomEmail
+- pressKey: Enter
+- tapOn:
+    id: "password"
+- inputText: "a-long-password"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Catat Pengeluaran"
+    timeout: 15000
+- tapOn: "Catat Pengeluaran"
+- tapOn: "Rp25.000"
+- tapOn: "Makan"
+- tapOn:
+    id: "note"
+- inputText: "Makan siang"
+- pressKey: Enter
+- scrollUntilVisible:
+    element: "Simpan"
+- tapOn: "Simpan"
+- extendedWaitUntil:
+    visible: "Makan siang"
+    timeout: 15000
+- tapOn: "Analisis"
+- assertVisible: "Rincian per kategori"
+- tapOn: "Riwayat"
+- tapOn: "Makan siang"
+- tapOn: "Edit transaksi"
+- tapOn: "Rp50.000"
+- scrollUntilVisible:
+    element: "Simpan perubahan"
+- tapOn: "Simpan perubahan"
+- extendedWaitUntil:
+    visible: ".*Rp50.000"
+    timeout: 10000
+- tapOn: "Hapus transaksi"
+- tapOn: "Hapus"
+- extendedWaitUntil:
+    visible: "Transaksi tidak ditemukan.*"
+    timeout: 10000
+- tapOn: "Pengaturan"
+- tapOn: "Keluar dari akun"
+- assertVisible: "Masuk ke akun"

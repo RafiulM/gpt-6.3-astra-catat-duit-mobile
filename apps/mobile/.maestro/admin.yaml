@@ -7,14 +7,21 @@ appId: host.exp.Exponent
 - tapOn:
     id: "email"
 - inputText: ${ADMIN_EMAIL}
+- pressKey: Enter
 - tapOn:
     id: "password"
 - inputText: ${ADMIN_PASSWORD}
-- hideKeyboard
-- tapOn: "Sign in"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Pengaturan"
+    timeout: 15000
+- tapOn: "Pengaturan"
+- swipe:
+    start: 55%, 72%
+    end: 55%, 30%
 - scrollUntilVisible:
-    element: "Open admin"
-- tapOn: "Open admin"
+    element: "Admin"
+- tapOn: "Admin"
 - extendedWaitUntil:
     visible: "Owned by someone else"
     timeout: 10000

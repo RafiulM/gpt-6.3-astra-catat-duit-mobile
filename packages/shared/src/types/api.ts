@@ -24,3 +24,10 @@ export type NoteDto = {
 };
 
 export type AdminNoteDto = NoteDto & { ownerName: string; ownerEmail: string };
+import type { EntryInput, Category, Budget } from "../validators/ledger";
+export type Entry = EntryInput & { createdAt: string };
+export interface Ledger {
+  records: Entry[];
+  budget: Budget;
+  custom: Category[];
+}

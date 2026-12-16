@@ -1,174 +1,193 @@
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  View,
-} from "react-native";
-import { Link } from "expo-router";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Text } from "@/components/ui/text";
+import { Pressable, View } from "react-native";
+import { useRouter } from "expo-router";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react-native";
 import { authClient } from "@/lib/auth-client";
+import {
+  Action,
+  center,
+  Field,
+  Info,
+  LinkText,
+  Round,
+  Row,
+  Sheet,
+  spread,
+  Txt,
+  usePalette,
+} from "@/features/ledger/ui";
+import { Brand } from "@/features/ledger/art";
+import { Demo } from "@/features/ledger/screen";
 
-// pnpm test:e2e sets EXPO_PUBLIC_E2E. iOS answers a secure password field
-// with strong-password and save-password sheets, system UI that Maestro cannot
-// dismiss, so test runs use a plain field. Every other build is unchanged.
 const e2e = process.env.EXPO_PUBLIC_E2E === "1";
-
-// Sign-in and sign-up. On success the session updates and the root layout's
-// guards move the user into the app; no navigation happens here.
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
-  const signingUp = mode === "sign-up";
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
-
+  const signup = mode === "sign-up",
+    p = usePalette(),
+    router = useRouter();
+  const [demo, setDemo] = useState(false),
+    [recovery, setRecovery] = useState(false);
+  const [email, setEmail] = useState(""),
+    [name, setName] = useState(""),
+    [password, setPassword] = useState("");
+  const [show, reveal] = useState(false),
+    [pending, setPending] = useState(false),
+    [error, setError] = useState("");
+  const incomplete =
+    !email.trim() || password.length < 8 || (signup && !name.trim());
+  const EyeIcon = show ? EyeOff : Eye;
+  function back() {
+    if (recovery) {
+      setRecovery(false);
+      setError("");
+    } else router.replace("/sign-in");
+  }
   async function submit() {
-    if (pending) return;
+    if (incomplete || pending) return;
     setPending(true);
     setError("");
     try {
       const credentials = { email: email.trim(), password };
-      const result = signingUp
+      const result = signup
         ? await authClient.signUp.email({ ...credentials, name: name.trim() })
         : await authClient.signIn.email(credentials);
       if (result.error)
         setError(
-          signingUp
-            ? result.error.message ||
-                "We couldn't create your account. Please try again."
-            : "We couldn't sign you in. Check your email and password and try again.",
+          signup
+            ? "Belum bisa mendaftar. Periksa alamat email atau masuk jika sudah punya akun."
+            : "Email atau kata sandi salah. Silakan coba lagi.",
         );
     } catch {
-      setError(
-        "We couldn't reach the server. Check your connection and try again.",
-      );
+      setError("Server tidak terhubung. Periksa jaringan dan coba lagi.");
     } finally {
       setPending(false);
     }
   }
-
-  const incomplete =
-    !email.trim() || password.length < 8 || (signingUp && !name.trim());
-
+  if (demo) return <Demo exit={() => setDemo(false)} />;
   return (
-    <KeyboardAvoidingView
-      className="flex-1 bg-background"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <ScrollView
-        contentContainerClassName="flex-grow justify-center gap-8 p-6"
-        keyboardShouldPersistTaps="handled"
-      >
-        <View className="gap-3">
-          <Text className="text-sm font-medium text-muted-foreground">
-            {signingUp ? "A place to begin" : "Good to see you"}
-          </Text>
-          <Text className="text-3xl font-semibold tracking-tight">
-            {signingUp ? "Create your account" : "Welcome back"}
-          </Text>
-          <Text className="text-base leading-7 text-muted-foreground">
-            {signingUp
-              ? "One small step. Then make this app your own."
-              : "Sign in to pick up where you left off."}
-          </Text>
-        </View>
-        <View className="gap-5" aria-busy={pending}>
-          {signingUp && (
-            <View className="gap-2">
-              <Label nativeID="name-label">Name</Label>
-              <Input
-                aria-labelledby="name-label"
-                testID="name"
-                value={name}
-                onChangeText={setName}
-                autoComplete="name"
-                textContentType="name"
-                placeholder="Your name"
-                maxLength={100}
-                editable={!pending}
+    <Sheet key={recovery ? "recovery" : mode}>
+      <Row style={spread}>
+        {signup || recovery ? (
+          <Round label="Kembali" onPress={back}>
+            <ArrowLeft size={20} color={p.ink} />
+          </Round>
+        ) : (
+          <View />
+        )}
+        <LinkText
+          label="Coba demo"
+          onPress={() => {
+            setPassword("");
+            setDemo(true);
+          }}
+        />
+      </Row>
+      <Brand recovery={recovery} />
+      <Txt size={28} bold style={{ marginVertical: 8 }}>
+        {recovery ? "Lupa kata sandi?" : signup ? "Buat akun" : "Masuk ke akun"}
+      </Txt>
+      {recovery ? (
+        <Info>
+          Pengiriman tautan pemulihan belum tersedia di versi lokal ini. Jika
+          masih ingat kata sandi, kembali untuk masuk ke akun.
+        </Info>
+      ) : (
+        <>
+          <Txt color={p.muted} style={{ lineHeight: 21 }}>
+            {signup
+              ? "Simpan catatanmu agar bisa dibuka lagi saat ganti ponsel."
+              : "Lanjutkan mencatat dari perangkat mana pun."}
+          </Txt>
+          {signup && (
+            <Field
+              id="name"
+              label="Nama lengkap"
+              autoComplete="name"
+              textContentType="name"
+              value={name}
+              onChangeText={setName}
+              placeholder="Nama kamu"
+              maxLength={100}
+              editable={!pending}
+            />
+          )}
+          <Field
+            id="email"
+            label="Email"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            value={email}
+            onChangeText={setEmail}
+            placeholder="nama@contoh.com"
+            maxLength={254}
+            editable={!pending}
+          />
+          <Field
+            id="password"
+            label="Kata sandi"
+            value={password}
+            onChangeText={setPassword}
+            autoCapitalize="none"
+            autoCorrect={false}
+            secureTextEntry={!show && !e2e}
+            autoComplete={
+              e2e ? "off" : signup ? "new-password" : "current-password"
+            }
+            textContentType={e2e ? "none" : signup ? "newPassword" : "password"}
+            placeholder="Minimal 8 karakter"
+            maxLength={128}
+            editable={!pending}
+            onSubmitEditing={submit}
+          >
+            <Pressable
+              role="button"
+              accessibilityLabel={
+                show ? "Sembunyikan kata sandi" : "Lihat kata sandi"
+              }
+              onPress={() => reveal(!show)}
+              style={{
+                position: "absolute",
+                right: 4,
+                top: 0,
+                width: 46,
+                height: 50,
+                ...center,
+              }}
+            >
+              <EyeIcon size={19} color={p.ink} />
+            </Pressable>
+          </Field>
+          {!signup && (
+            <View style={{ alignItems: "flex-end" }}>
+              <LinkText
+                label="Lupa kata sandi?"
+                onPress={() => setRecovery(true)}
               />
             </View>
           )}
-          <View className="gap-2">
-            <Label nativeID="email-label">Email</Label>
-            <Input
-              aria-labelledby="email-label"
-              testID="email"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              placeholder="you@example.com"
-              maxLength={254}
-              editable={!pending}
-            />
-          </View>
-          <View className="gap-2">
-            <Label nativeID="password-label">Password</Label>
-            <Input
-              aria-labelledby="password-label"
-              testID="password"
-              value={password}
-              onChangeText={setPassword}
-              {...(e2e
-                ? { autoCapitalize: "none", autoComplete: "off" }
-                : {
-                    secureTextEntry: true,
-                    textContentType: signingUp ? "newPassword" : "password",
-                    autoComplete: signingUp
-                      ? "new-password"
-                      : "current-password",
-                  })}
-              maxLength={128}
-              editable={!pending}
-              onSubmitEditing={incomplete ? undefined : submit}
-            />
-            {signingUp && (
-              <Text className="text-sm text-muted-foreground">
-                Use at least 8 characters.
-              </Text>
-            )}
-          </View>
-          {error ? (
-            <Text
-              role="alert"
-              className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm leading-6 text-destructive"
-            >
+          {!!error && (
+            <Txt color={p.red} role="alert">
               {error}
-            </Text>
-          ) : null}
-          <Button size="lg" onPress={submit} disabled={pending || incomplete}>
-            {pending ? (
-              <ActivityIndicator className="text-primary-foreground" />
-            ) : null}
-            <Text>
-              {pending
-                ? "Please wait…"
-                : signingUp
-                  ? "Create account"
-                  : "Sign in"}
-            </Text>
-          </Button>
-        </View>
-        <View className="flex-row justify-center gap-1">
-          <Text className="text-sm text-muted-foreground">
-            {signingUp ? "Already have an account?" : "New here?"}
-          </Text>
-          <Link href={signingUp ? "/sign-in" : "/sign-up"} replace>
-            <Text className="text-sm font-medium underline">
-              {signingUp ? "Sign in" : "Create an account"}
-            </Text>
-          </Link>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+            </Txt>
+          )}
+          <Action
+            testID="auth-submit"
+            label={pending ? "Tunggu sebentar…" : signup ? "Daftar" : "Masuk"}
+            onPress={submit}
+            disabled={pending || incomplete}
+          />
+        </>
+      )}
+      {signup || recovery ? (
+        <LinkText label="Kembali ke halaman masuk" onPress={back} />
+      ) : (
+        <Row gap={4} style={center}>
+          <Txt>Belum punya akun?</Txt>
+          <LinkText label="Daftar" onPress={() => router.replace("/sign-up")} />
+        </Row>
+      )}
+    </Sheet>
   );
 }

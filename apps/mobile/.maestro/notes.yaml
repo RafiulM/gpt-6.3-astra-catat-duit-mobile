@@ -2,27 +2,34 @@
 appId: host.exp.Exponent
 ---
 - runFlow: subflows/start.yaml
-- tapOn: "Create an account"
+- tapOn: "Daftar"
 - tapOn:
     id: "name"
 - inputText: "Maestro Tester"
+- pressKey: Enter
 - tapOn:
     id: "email"
 - inputRandomEmail
+- pressKey: Enter
 - tapOn:
     id: "password"
 - inputText: "a-long-password"
-- hideKeyboard
-- tapOn: "Create account"
+- pressKey: Enter
 - extendedWaitUntil:
-    visible: "Welcome, Maestro Tester."
+    visible: "Pengaturan"
     timeout: 15000
-- tapOn: "Open the Notes example"
+- tapOn: "Pengaturan"
+- swipe:
+    start: 55%, 72%
+    end: 55%, 30%
+- scrollUntilVisible:
+    element: "Contoh catatan"
+- tapOn: "Contoh catatan"
 - assertVisible: "No notes yet. Add the first one above."
 - tapOn:
     id: "new-note-title"
 - inputText: "Buy oat milk"
-- hideKeyboard
+- pressKey: Enter
 - tapOn: "Add note"
 - extendedWaitUntil:
     visible: "Buy oat milk"
@@ -32,7 +39,7 @@ appId: host.exp.Exponent
     id: "edit-.*-title"
 - eraseText
 - inputText: "Buy almond milk"
-- hideKeyboard
+- pressKey: Enter
 - tapOn: "Save changes"
 - extendedWaitUntil:
     visible: "Buy almond milk"
@@ -42,7 +49,7 @@ appId: host.exp.Exponent
     visible: "No notes yet. Add the first one above."
     timeout: 10000
 - runFlow: subflows/back.yaml
-- tapOn: "Sign out"
+- tapOn: "Keluar dari akun"
 - extendedWaitUntil:
-    visible: "Welcome back"
+    visible: "Masuk ke akun"
     timeout: 10000

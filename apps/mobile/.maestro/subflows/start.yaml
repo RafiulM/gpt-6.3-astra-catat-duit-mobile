@@ -7,13 +7,16 @@ appId: host.exp.Exponent
 - openLink: ${EXPO_URL}
 - extendedWaitUntil:
     visible:
-      text: "Sign in|Sign out"
+      text: "Masuk ke akun|Pengaturan"
     timeout: 60000
 - runFlow:
     when:
-      visible: "Sign out"
+      visible: "Pengaturan"
     commands:
-      - tapOn: "Sign out"
+      - tapOn: "Pengaturan"
+      - scrollUntilVisible:
+          element: "Keluar dari akun"
+      - tapOn: "Keluar dari akun"
 - extendedWaitUntil:
-    visible: "Welcome back"
+    visible: "Masuk ke akun"
     timeout: 15000

@@ -5,11 +5,11 @@ appId: host.exp.Exponent
 - tapOn:
     id: "email"
 - inputText: "nobody@example.com"
+- pressKey: Enter
 - tapOn:
     id: "password"
 - inputText: "wrong-password"
-- hideKeyboard
-- tapOn: "Sign in"
+- pressKey: Enter
 - extendedWaitUntil:
-    visible: "We couldn't sign you in. Check your email and password and try again."
+    visible: "Email atau kata sandi salah. Silakan coba lagi."
     timeout: 10000
