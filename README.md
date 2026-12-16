@@ -1,3 +1,32 @@
+# Catat Duit — app mobile full stack dari GPT 6.3 Astra
+
+App catat keuangan pribadi: pemasukan dan pengeluaran dalam rupiah. Mobile app Expo SDK 58 (React Native) + API Express 5 + PostgreSQL (Drizzle ORM), login pakai Better Auth.
+
+Dibuat dengan **GPT 6.3 Astra** (reasoning extra high, ChatGPT Plus / Codex) dari PRD yang ada di repo ini: [`catat-duit-PRD.md`](catat-duit-PRD.md). Dasarnya template gratis **Starter Mobile** dari [bikinpakeai.com](https://bikinpakeai.com).
+
+## Riwayat commit
+
+1. `Install template Starter Mobile v0.1.0`: template asli, belum diubah.
+2. `Catat Duit: app dibuat GPT 6.3 Astra dari PRD`: semua perubahan yang ditulis GPT 6.3 Astra. Buka diff commit ini untuk lihat apa saja yang dibuat model.
+3. Commit sesudahnya: README dan PRD.
+
+## Cara menjalankan
+
+Butuh Node.js 22.12+, pnpm 10, dan Docker (untuk PostgreSQL lokal).
+
+```bash
+pnpm run setup
+pnpm dev
+```
+
+`pnpm run setup` meng-install dependency, membuat `.env.local` (secret auth dan password database dibuat otomatis), menyalakan PostgreSQL 17 lewat Docker, lalu menjalankan migrasi. `pnpm dev` menyalakan API di `localhost:4000` dan Expo dev server. Scan QR code-nya pakai kamera (iOS) atau Expo Go (Android), lalu buat akun sendiri di layar login.
+
+Ketik `pnpm run setup` lengkap: `pnpm setup` adalah perintah bawaan pnpm yang lain fungsinya.
+
+Dokumentasi lengkap template (perintah, testing, hosting, troubleshooting) ada di bawah, dalam bahasa Inggris.
+
+---
+
 # Express Expo Postgres — ngodingpakeai starters
 
 A monorepo starter with an **Express 5 API** and an **Expo (React Native) mobile app**, sharing one TypeScript contract:
